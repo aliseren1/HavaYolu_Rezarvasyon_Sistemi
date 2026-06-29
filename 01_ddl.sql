@@ -1,0 +1,59 @@
+CREATE DATABASE HavaYolu_Rezervasyonu;
+GO
+USE HavaYolu_Rezervasyonu;
+GO
+
+-- ddl  kısmı ilk 5 tablo oluşturma kodları burda
+
+CREATE TABLE Ucaklar (
+UcakID INT PRIMARY KEY IDENTITY(1,1),
+UcakModel VARCHAR(50) NOT NULL,
+UcakKapasite INT NOT NULL CHECK (UcakKapasite > 0),
+UcakDurumu VARCHAR(20) DEFAULT 'Aktif' CHECK (UcakDurumu in ('Aktif' , 'Pasif' , 'Bakimda')) 
+);
+
+CREATE TABLE Personeller (
+PersonelID INT PRIMARY KEY IDENTITY(1,1),
+Ad VARCHAR(50) NOT NULL,
+Soyad VARCHAR(50) NOT NULL,
+Gorev VARCHAR(30) NOT NULL,
+Maas DECIMAL(10,2) CHECK (Maas >= 30000),
+Email VARCHAR(100) UNIQUE
+);
+
+CREATE TABLE Yolcular (
+YolcuID INT PRIMARY KEY IDENTITY(1,1),
+Ad VARCHAR(50) NOT NULL,
+Soyad VARCHAR(50) NOT NULL,
+TC_No VARCHAR(11) NOT NULL UNIQUE CHECK (LEN(TC_No) = 11)
+);
+
+CREATE TABLE Ucuslar (
+UcusID INT PRIMARY KEY IDENTITY(1,1),
+UcakID INT NOT NULL,
+PersonelID INT NOT NULL,
+KalkisYeri VARCHAR(50) NOT NULL,
+VarisYeri VARCHAR(50) NOT NULL,
+UcusTarihi DATETIME DEFAULT GETDATE(),
+FOREIGN KEY (UcakID) REFERENCES Ucaklar(UcakID),
+FOREIGN KEY (PersonelID) REFERENCES Personeller(PersonelID)
+);
+
+CREATE TABLE Biletler (
+BiletID INT PRIMARY KEY IDENTITY(1,1),
+UcusID INT NOT NULL,
+YolcuID INT NOT NULL,
+KoltukNo VARCHAR(7) NOT NULL,
+Fiyat DECIMAL(10,2) NOT NULL CHECK (Fiyat > 0),
+FOREIGN KEY (UcusID) REFERENCES Ucuslar(UcusID),
+FOREIGN KEY (YolcuID) REFERENCES Yolcular(YolcuID),
+CONSTRAINT UC_Koltuk UNIQUE (UcusID, KoltukNo)
+);
+
+--index kısmı
+
+CREATE NONCLUSTERED INDEX IX_Yolcular_TCNo 
+ON Yolcular(TC_No);
+
+CREATE INDEX IX_Ucuslar_Rota 
+ON Ucuslar(KalkisYeri, VarisYeri);
